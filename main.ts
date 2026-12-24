@@ -116,6 +116,19 @@ function validate(line: string): void {
     fail(`expected three contractions, found ${contractions}`);
   }
 
+  // Battery-reading guard: the percent sign is the premise of the
+  // joke, so it may appear exactly once and only glued directly
+  // to the 3 — "3 %", "30%", or a second percentage anywhere
+  // would quietly change the phone's impossible battery level
+  // while every other structural check still passed.
+  const percentCount = [...line].filter((ch) => ch === "%").length;
+  if (percentCount !== 1) {
+    fail(`expected exactly one percent sign, found ${percentCount}`);
+  }
+  if (!line.includes("3%")) {
+    fail("percent sign must sit immediately after the 3");
+  }
+
   // Word budget: fourteen words is the whole performance. More
   // would explain the joke; fewer would lose the hour.
   const words = line.split(" ");
